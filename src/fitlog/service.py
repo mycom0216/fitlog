@@ -5,6 +5,7 @@
 사용처: fitlog.cli, fitlog.seed, tests.
 """
 
+import math
 import sqlite3
 from datetime import date, timedelta
 from typing import List, Optional, Union
@@ -34,10 +35,13 @@ def _validate_weight_reps(weight_kg: float, reps: int) -> None:
     예외: FitlogError - 범위를 벗어난 경우. DB CHECK 와 같은 규칙을 먼저 검사해
           사용자에게 이해하기 쉬운 메시지를 주기 위함이다.
     """
-    if weight_kg < 0:
-        raise FitlogError("중량은 0 이상이어야 합니다.")
+    if not math.isfinite(weight_kg) or weight_kg < 0:
+        raise FitlogError("중량은 0 이상의 유한한 수여야 합니다.")
     if not isinstance(reps, int) or reps < 1 or reps > 100:
         raise FitlogError("횟수는 1~100 사이의 정수여야 합니다.")
+    # For reps >= 2 the volume is at least as large as the Epley estimate.
+    if not math.isfinite(weight_kg * reps):
+        raise FitlogError("중량과 횟수가 계산 가능한 범위를 초과합니다.")
 
 
 def estimate_1rm(weight_kg: float, reps: int) -> float:

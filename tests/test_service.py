@@ -146,6 +146,20 @@ class CliTest(unittest.TestCase):
             code = main(list(argv))
         return code, out.getvalue(), err.getvalue()
 
+    def test_invalid_weight_does_not_create_a_session_or_set(self):
+        with tempfile.TemporaryDirectory() as d:
+            db = os.path.join(d, "numbers.db")
+            self.assertEqual(self.run_cli("--db", db, "add-exercise", "테스트", "CHEST")[0], 0)
+            for bad in ("nan", "inf", "-inf", "1e308"):
+                with self.subTest(weight=bad):
+                    for cmd in (["1rm", "--", bad, "5"], ["log", "테스트", "--", bad, "5"]):
+                        code, _, err = self.run_cli("--db", db, *cmd)
+                        self.assertEqual(code, 1)
+                        self.assertIn("오류", err)
+            with helpers.connect(db) as conn:
+                for table in ("workout_sessions", "workout_sets", "personal_records"):
+                    self.assertEqual(conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0], 0)
+
     def test_cli_flow(self):
         """1rm -> seed -> log(PR) -> 오류 코드까지 한 번에 확인한다."""
         with tempfile.TemporaryDirectory() as d:
