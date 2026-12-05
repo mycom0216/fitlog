@@ -16,6 +16,7 @@ from .service import FitlogError, FitlogService
 DEFAULT_DATA_PATH = Path(__file__).resolve().parents[2] / "data" / "sample_data.json"
 
 
+# 샘플은 사용자 기록을 덮어쓰는 가져오기 기능이 아니다. 초기 학습용 데이터만 추가하고 이미 있는 기록을 보호한다.
 def seed_database(service: FitlogService, data_path: Optional[Path] = None,
                   today: Optional[date] = None) -> Dict[str, int]:
     """샘플 데이터를 넣는다. 여러 번 실행해도 중복 생성되지 않는다(멱등).

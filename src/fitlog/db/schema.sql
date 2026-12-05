@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS workout_sessions (
 );
 
 -- 4) 세트 기록 (중량 x 횟수). 세션이 지워지면 세트도 함께 지워진다(CASCADE).
+-- 세트 번호는 세션·종목 쌍 안에서만 고유하다. 다른 종목의 1세트와 충돌하지 않는다.
 CREATE TABLE IF NOT EXISTS workout_sets (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     session_id    INTEGER NOT NULL REFERENCES workout_sessions(id) ON DELETE CASCADE,
@@ -48,6 +49,7 @@ CREATE TABLE IF NOT EXISTS workout_sets (
 );
 
 -- 5) 개인 최고기록(PR). 종목 x 기록종류 당 1행.
+-- 최고기록을 실제 세트에 연결해서 어떤 운동 기록에서 나왔는지 따라갈 수 있다. 삭제 뒤 서비스가 남은 세트로 결과를 재계산한다.
 CREATE TABLE IF NOT EXISTS personal_records (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     exercise_id   INTEGER NOT NULL REFERENCES exercises(id),

@@ -52,6 +52,7 @@ class WorkoutSession:
 
 
 @dataclass
+# 세트는 저장된 추정 1RM과 입력 중량·횟수를 함께 갖는다. 개인 최고기록 판정과 달리 이 객체 자체는 워밍업도 표현한다.
 class WorkoutSet:
     """세트 기록 한 건. estimated_1rm 은 Epley 추정값, is_warmup 이면 분석에서 제외."""
 
@@ -86,6 +87,7 @@ class PersonalRecord:
 
 
 @dataclass
+# 저장 결과의 새 기록 알림용 모델이다. DB에 유지되는 PersonalRecord와 달리 이전 값도 전달할 수 있다.
 class PRHit:
     """세트 기록 직후 감지된 신기록. previous 가 None 이면 해당 종류의 첫 기록."""
 
@@ -124,6 +126,7 @@ class ExerciseSummary:
 
 
 @dataclass
+# 서비스가 주간 조회에서 만들어 내는 읽기 모델이다. CLI는 여러 SQL 결과를 다시 모으지 않고 이 응답을 표시한다.
 class WeeklySummary:
     """주간 요약. 주는 월요일~일요일. volume_change_pct 는 직전 주 대비 증감률(%)."""
 

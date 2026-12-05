@@ -7,6 +7,7 @@ import helpers  # noqa: F401  (경로 설정)
 from fitlog.service import FitlogError, estimate_1rm, parse_date, set_volume, week_start
 
 
+# 중량·반복 횟수 계산을 DB 없이 확인한다. 실제 저장과 무관한 수치 경계 오류를 독립적으로 잡는다.
 class CalcTest(unittest.TestCase):
     """계산 함수 테스트 모음."""
 

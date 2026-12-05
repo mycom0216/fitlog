@@ -13,6 +13,7 @@ from fitlog.seed import seed_database
 from fitlog.service import FitlogError
 
 
+# SQLite를 통과하는 저장·조회·삭제를 검증한다. PR 재계산 등 여러 테이블에 걸친 규칙은 이 층에서 확인한다.
 class ServiceTest(unittest.TestCase):
     """서비스 계층 테스트 모음 (테스트마다 새 메모리 DB)."""
 
@@ -136,6 +137,7 @@ class ServiceTest(unittest.TestCase):
         self.assertTrue(svc.list_personal_records())
 
 
+# 사용자가 입력하는 명령과 출력 경계는 서비스 단위 테스트와 별도로 확인한다.
 class CliTest(unittest.TestCase):
     """CLI 스모크 테스트(임시 DB 파일)."""
 

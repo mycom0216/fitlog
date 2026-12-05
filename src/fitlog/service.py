@@ -28,6 +28,7 @@ class FitlogError(ValueError):
 # --------------------------------------------------------------------------
 # 순수 계산 함수 (DB 와 무관 -> 테스트하기 쉽다)
 # --------------------------------------------------------------------------
+# 무게와 반복 횟수는 입력뿐 아니라 곱셈에 안전한지도 검증한다. 계산 함수가 DB를 거치지 않고 쓰일 때도 이 제약을 유지한다.
 def _validate_weight_reps(weight_kg: float, reps: int) -> None:
     """중량/횟수 입력을 검증한다.
 
@@ -214,6 +215,7 @@ class FitlogService:
         반환값: 삭제된 세트 수. 예외: FitlogError - 없는 세션.
         """
         self.get_session(session_id)  # 존재 확인(없으면 예외)
+        # 삭제 전에 영향받을 종목을 저장한다. CASCADE 뒤에는 어떤 종목의 세트가 삭제됐는지 같은 조회로 알 수 없다.
         exercise_ids = [r["exercise_id"] for r in self.conn.execute(
             "SELECT DISTINCT exercise_id FROM workout_sets WHERE session_id = ?",
             (session_id,)).fetchall()]
@@ -262,6 +264,7 @@ class FitlogService:
             raise FitlogError("RPE 는 1~10 사이여야 합니다.")
         ex = self.get_exercise(exercise)
 
+        # 세션을 지정한 경우는 정확한 ID를 사용하고, 아니면 날짜의 가장 최근 세션을 찾아 기록한다.
         if session_id is not None:
             session = self.get_session(session_id)
         else:
@@ -282,6 +285,7 @@ class FitlogService:
             (session.id, ex.id, set_no, weight_kg, reps, rpe, int(is_warmup), e1rm))
         set_id = cur.lastrowid
 
+        # 세트 자체와 그 세트에서 갱신한 최고기록은 함께 커밋한다. 워밍업은 기록하되 최고기록 갱신에 포함하지 않는다.
         hits: List[PRHit] = []
         if not is_warmup:  # 워밍업은 PR 대상이 아니다.
             hits = self._check_prs(ex, set_id, weight_kg, reps, e1rm, session.session_date)
@@ -358,6 +362,7 @@ class FitlogService:
             "FROM workout_sets s JOIN workout_sessions w ON w.id = s.session_id "
             "WHERE s.exercise_id = ? AND s.is_warmup = 0 "
             "ORDER BY w.session_date, s.id", (exercise_id,)).fetchall()
+        # 시간순으로 읽고 더 큰 값만 교체해 최고값이 같은 여러 세트 중 첫 달성 세트를 보존한다.
         best: dict = {}
         for r in rows:
             vals = self._record_values(r["weight_kg"], r["reps"], r["estimated_1rm"])
@@ -460,6 +465,7 @@ class FitlogService:
                                      target, status))
         return result
 
+    # 이 조회는 종목별 시간 흐름을 보기 위한 것이다. 세션/부위 요약과 별도로 종목 기록을 모은다.
     def exercise_history(self, exercise: Union[str, int], limit: int = 10) -> List[HistoryPoint]:
         """종목의 날짜별 최고 추정 1RM/볼륨/세트 수를 최근 날짜부터 limit 건 반환한다."""
         ex = self.get_exercise(exercise)

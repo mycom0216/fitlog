@@ -28,6 +28,7 @@ def connect(db_path: str = "fitlog.db") -> sqlite3.Connection:
     # SQLite 는 기본적으로 외래키 검사를 꺼 두므로, 연결마다 켜 줘야 한다.
     conn.execute("PRAGMA foreign_keys = ON")
     # 스키마는 모두 IF NOT EXISTS 라서 매번 실행해도 안전하다.
+    # 현재 작업 폴더가 아니라 패키지 안의 schema.sql을 읽으므로 다른 디렉터리에서도 초기화할 수 있다.
     conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
     conn.commit()
     return conn

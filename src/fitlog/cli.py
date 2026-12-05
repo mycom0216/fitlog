@@ -26,6 +26,7 @@ def _fmt(n: float) -> str:
     return str(int(n)) if float(n).is_integer() else f"{n:.2f}".rstrip("0").rstrip(".")
 
 
+# 운동 기록, 세션, 통계 명령을 파서에서 선언한다. 입력 형식을 서비스의 저장 규칙과 분리한다.
 def build_parser() -> argparse.ArgumentParser:
     """argparse 파서를 만들어 반환한다 (모든 하위 명령 정의)."""
     p = argparse.ArgumentParser(prog="fitlog", description="헬스 운동 기록·분석 CLI")
@@ -99,6 +100,7 @@ def _print_hits(hits) -> None:
               f"{_fmt(h.value)} ({prev})")
 
 
+# 파싱된 명령을 FitlogService 호출로 옮기고 결과를 터미널 형식으로 출력한다. 같은 서비스는 테스트에서도 직접 호출한다.
 def run(args: argparse.Namespace, svc: FitlogService) -> None:
     """파싱된 인자에 맞는 명령을 실행한다.
 
@@ -182,6 +184,7 @@ def run(args: argparse.Namespace, svc: FitlogService) -> None:
         print(f"세트 {args.set_id} 삭제, PR 재계산 완료")
 
 
+# 명령을 실행하는 동안 DB 연결을 관리하고 서비스 입력 오류는 CLI 오류로 전달한다.
 def main(argv: Optional[List[str]] = None) -> int:
     """CLI 진입점. 반환값: 종료 코드(0 성공, 1 사용자 오류).
 
