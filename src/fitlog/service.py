@@ -45,6 +45,8 @@ def _validate_weight_reps(weight_kg: float, reps: int) -> None:
         raise FitlogError("중량과 횟수가 계산 가능한 범위를 초과합니다.")
 
 
+# 여기서 계산하는 1RM은 반복 횟수와 무게를 이용한 추정값입니다. 실제 한 번 들어 올린 기록과 같은 값이 아닙니다.
+# 볼륨은 운동량을 집계하는 별도 지표이므로, 실제 측정·추정치·집계값을 화면에서 구분하세요.
 def estimate_1rm(weight_kg: float, reps: int) -> float:
     """Epley 공식으로 1RM(1회 최대 중량)을 추정한다.
 
